@@ -11,11 +11,15 @@ import {
   ReadResourceRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
 import z from "zod";
+import minimist from 'minimist';
+//import { HttpServerTransport } from "./http.js";
+
+const VERSION = "0.0.7";
 
 // Initialize the server
 const server = new McpServer({
     name: "mcptrinv",
-    version: "0.1.2",
+    version: VERSION
 });
 
 type County = {
@@ -50,9 +54,10 @@ const fragment2countiesCache = new Map<string, County[]>();
 const county2inseeidCache = new Map<string, string>();
 
 // Add a tool: search counties with a fragment of their name
-server.tool(
-    "trinv-chercher-commune",
-    `Cet outil permet de chercher des communes en France à partir
+server.registerTool(
+    "trinv-chercher-commune", {
+        description: `
+Cet outil permet de chercher des communes en France à partir
 d'un fragment de leur nom (c'est-à-dire une série de lettres consécutives).
 Ainsi, chercher BEURD conduit à trouver la commune de TREBEURDEN.
 Il faut cependant être spécifique car chercher, par exemple, SAINT
@@ -69,7 +74,8 @@ Exemples de questions:
 
 [Pour en savoir plus](https://doc.trinv.fr/trinv-mcp-server)
 `,
-    { fragment: z.string() },
+        inputSchema: { fragment: z.string() },
+    },
     async function ({ fragment }: { fragment: string }) {
         //return await search_county(fragment);
         fragment = fragment.toUpperCase();
@@ -142,9 +148,10 @@ ${JSON.stringify(json, null, 2)}
 //    => 8 communes BEDOUS, BUROSSE-MENDOUSSE, ...
 
 // Add a tool: search areas within county
-server.tool(
-    "trinv-chercher-parcelle",
-    `Cet outil permet de rechercher des parcelles cadastrales ayant une
+server.registerTool(
+    "trinv-chercher-parcelle", {
+        description: `
+Cet outil permet de rechercher des parcelles cadastrales ayant une
 certaine surface au sein d'une commune de France. Cette recherche s'effectue,
 le plus souvent, en deux phases:
 1. Spécifier la commune qui vous intéresse
@@ -158,7 +165,8 @@ Exemples de questions:
 
 [Pour en savoir plus](https://doc.trinv.fr/trinv-mcp-server)
 `,
-    { fragment: z.string(), area: z.number() },
+        inputSchema: { fragment: z.string(), area: z.number() },
+    },
     async function ({ fragment, area }: { fragment: string, area: number }) {
         fragment = fragment.toUpperCase();
         let inseeid : string | undefined =
@@ -310,8 +318,16 @@ ayant une surface de ${area} m² au sein de la commune \`${countyname}\`.`
 
 // Run the server
 async function runServer() {
-  const transport = new StdioServerTransport();
-  await server.connect(transport);
+  const argv = minimist(process.argv.slice(2));
+
+  if (argv.http) {
+    //const port = argv.port || 3000;
+    //const transport = new HttpServerTransport(port);
+    //await server.connect(transport);
+  } else if (argv.stdio || !argv.http) {
+    const transport = new StdioServerTransport();
+    await server.connect(transport);
+  }
 }
 
 runServer().catch((error) => {

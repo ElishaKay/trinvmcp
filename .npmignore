@@ -1,4 +1,7 @@
 *~
+*.mcpb
+#*#
+.#*
 Archive/
 claude-config.tgz
 Dockerfile

@@ -44,3 +44,15 @@ copy2bibou :
 publish :
 	jq . < package.json
 	npm publish --access public
+
+publish.mcpb : manifest.json
+#	npx mcpb init
+	npx mcpb validate manifest.json
+	npx mcpb pack . mcp-trinv-server.mcpb
+
+increment.version :
+	npm version patch --no-git-tag-version
+	./propagateVersion.js 
+
+run.gemini :
+	npx gemini
