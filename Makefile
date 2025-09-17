@@ -1,4 +1,4 @@
-work : dist/index.js
+work : increment.version dist/index.js
 
 create.container : upgrade.package.json
 	docker buildx build -t trinv/mcp .
@@ -41,7 +41,7 @@ save.claude.config :
 copy2bibou :
 	rsync -avu . bibou:TRINV/MCP/
 
-publish :
+publish : increment.version dist/index.js
 	jq . < package.json
 	npm publish --access public
 
