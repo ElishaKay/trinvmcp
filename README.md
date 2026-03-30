@@ -60,6 +60,10 @@ Ajouter dans `~/.gemini/settings.json`
 ```
 
 
+## Hosted deployment
+
+A hosted deployment is available on [Fronteir AI](https://fronteir.ai/mcp/cqtrinv-trinvmcp).
+
 ## Usage
 
 Voici un [exemple de conversation](https://youtu.be/Q7Q4PMpnmSw) mené
